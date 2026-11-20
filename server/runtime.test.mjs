@@ -91,6 +91,29 @@ async function fixture(t, options = {}) {
   return { dataDir, open };
 }
 
+test('only the local Mac workspace serves the native Codex API', async t => {
+  const { open } = await fixture(t);
+  const app = await open();
+  const request = { method: 'POST', headers: {
+    Origin: app.url,
+    'Sec-Fetch-Site': 'same-origin',
+    'X-CloudHand-Action': 'web-codex',
+    'Content-Type': 'application/json',
+  }, body: '{}' };
+
+  const unsigned = await app.request('/api/codex/thread/list', { method: 'POST', body: '{}' });
+  assert.equal(unsigned.status, process.platform === 'darwin' ? 403 : 404);
+  const unknown = await app.request('/api/codex/unknown', request);
+  assert.equal(unknown.status, 404);
+  if (process.platform === 'darwin') assert.equal(unknown.data.error, 'This Codex operation is unavailable.');
+
+  const guest = await open({ guestWorkspace: true });
+  const guestReply = await guest.request('/api/codex/thread/list', {
+    ...request, headers: { ...request.headers, Origin: guest.url },
+  });
+  assert.equal(guestReply.status, 404);
+});
+
 test('serves the app and only accepts local JSON submissions', async t => {
   const { open } = await fixture(t);
   const app = await open();

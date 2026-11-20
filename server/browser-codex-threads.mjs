@@ -1,5 +1,6 @@
 import { mkdir, realpath, stat } from 'node:fs/promises';
 import { isAbsolute } from 'node:path';
+import { browserCodexSkillInput } from './browser-codex-library.mjs';
 
 const createdThreads = new WeakMap();
 const historyLimit = 20;
@@ -187,10 +188,19 @@ export async function browserCodexThreadRequest(transport, action, body = {}, { 
       if (typeof body.message !== 'string' || !body.message.trim() || body.message.length > 32_000) {
         throw httpError(400, 'Enter a Codex message up to 32,000 characters.');
       }
+      const skills = body.selectedSkillIds ?? [];
+      if (!Array.isArray(skills) || skills.length > 1 || skills.some(id => typeof id !== 'string' || !/^[a-f0-9]{64}$/.test(id))) {
+        throw httpError(400, 'Select an installed Codex skill.');
+      }
       await requireVisibleCodexThread(transport, threadId);
-      const result = await transport.request('turn/start', {
-        threadId, input: [{ type: 'text', text: body.message, text_elements: [] }],
-      });
+      const input = [{ type: 'text', text: body.message, text_elements: [] }];
+      if (skills.length) {
+        const { thread } = await transport.request('thread/read', { threadId, includeTurns: false });
+        const skill = await browserCodexSkillInput(transport, thread.cwd, skills[0]);
+        if (!skill) throw httpError(422, 'This skill is unavailable in the current workspace.');
+        input.push(skill);
+      }
+      const result = await transport.request('turn/start', { threadId, input });
       return { turn: turnView(result.turn) };
     }
     case 'turn/interrupt': {

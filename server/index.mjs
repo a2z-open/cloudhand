@@ -24,6 +24,7 @@ import { screenshotPrompt, validateScreenshot } from './chat-screenshot.mjs';
 import { chatBodyLimit, screenshotChatBodyLimit } from '../src/composerFiles.js';
 import { localLoginAvailable, localLoginRequest, localLoginTransport, loginTargets, openLocalLogin } from './local-login.mjs';
 import { createLocalCodex, LocalCodexError, localCodexAction, localCodexModel } from './local-codex.mjs';
+import { createBrowserCodexRoutes } from './browser-codex-routes.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const bindHost = '127.0.0.1';
@@ -268,6 +269,9 @@ export async function createRuntime({
   const isMac = process.platform === 'darwin';
   const macWorkspace = isMac && !guestWorkspace;
   const codex = macWorkspace ? localCodex ?? createLocalCodex({ dataDir }) : null;
+  const browserCodex = macWorkspace ? createBrowserCodexRoutes({
+    readJson, sendJson, defaultCwd: codex.workspace ?? resolve(dataDir, 'codex-workspace'),
+  }) : null;
   function requireLocalCodex(request) {
     if (!macWorkspace || !localLoginRequest(request, localCodexAction)) {
       throw new RequestError(403, 'Open the local Mac workspace to run Codex.');
@@ -524,6 +528,7 @@ export async function createRuntime({
         return sendJson(response, 200, handoffs.deviceRequest(body, deviceToken));
       }
       if (deviceToken !== undefined) throw new RequestError(403, 'Device credentials only work on the device endpoint.');
+      if (browserCodex && await browserCodex.handle(request, response, pathname)) return;
       if (!handoffsEnabled && (pathname === '/api/handoff' || pathname.startsWith('/api/handoff/'))) {
         throw new RequestError(404, 'Device handoff is unavailable.');
       }
@@ -861,6 +866,7 @@ export async function createRuntime({
     async close() {
       stopping = true;
       runControls.stopLocal();
+      browserCodex?.close();
       await new Promise(resolve => server.close(resolve));
       await Promise.allSettled([...active, privateJob, draftJob]);
       await runSearch.settle();

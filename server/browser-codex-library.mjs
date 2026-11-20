@@ -31,6 +31,17 @@ function serializeSkill(skill) {
   };
 }
 
+export async function browserCodexSkillInput(transport, cwd, id) {
+  const catalog = await transport.request('skills/list', { cwds: [cwd] });
+  for (const entry of list(catalog?.data)) {
+    for (const skill of list(entry?.skills)) {
+      const item = serializeSkill(skill);
+      if (item?.available && item.id === id) return { type: 'skill', name: item.name, path: skill.path };
+    }
+  }
+  return null;
+}
+
 function serializePlugin(plugin, marketplace, source) {
   if (!validId(plugin?.id)) return null;
   return {

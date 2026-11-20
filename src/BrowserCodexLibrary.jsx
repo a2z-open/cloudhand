@@ -101,16 +101,15 @@ function McpRow({ server, pluginName }) {
 }
 
 function MemoryView({ memory }) {
-  if (typeof memory?.enabled !== 'boolean' || memory.status === 'unavailable') {
+  if (typeof memory?.ready !== 'boolean') {
     return <p className="browser-codex-library-empty">Codex memory status is unavailable on this Mac.</p>;
   }
-  const setting = value => typeof value === 'boolean' ? (value ? 'On' : 'Off') : null;
   const entries = [
-    ['Memory', memory.enabled ? 'Enabled' : 'Disabled'],
-    ['Read saved memories', setting(memory.readEnabled)],
-    ['Generate memories', setting(memory.writeEnabled)],
-    ['Memory mode', memory.pathway && statusLabel(memory.pathway)],
-  ].filter(([, value]) => value);
+    ['Memory status', memory.ready ? 'Ready' : 'Preparing'],
+  ];
+  if (Number.isSafeInteger(memory.consolidatedThreads)) {
+    entries.push(['Consolidated conversations', memory.consolidatedThreads]);
+  }
   return <dl className="browser-codex-library-memory">{entries.map(([label, value]) =>
     <React.Fragment key={label}><dt>{label}</dt><dd>{value}</dd></React.Fragment>)}</dl>;
 }

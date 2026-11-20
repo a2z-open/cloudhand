@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { browserCodexLibrary } from './browser-codex-library.mjs';
-import { browserCodexMemory } from './browser-codex-memory.mjs';
 import { browserCodexThreadRequest, requireVisibleCodexThread } from './browser-codex-threads.mjs';
 import { createBrowserCodexTransport } from './browser-codex-transport.mjs';
 import { localLoginTransport } from './local-login.mjs';
@@ -238,7 +237,11 @@ export function createBrowserCodexRoutes({
             if (body.threadId != null) await requireVisibleCodexThread(transport, body.threadId);
             result = await browserCodexLibrary(transport, { cwd: defaultCwd, threadId: body.threadId ?? undefined });
           } else if (action === 'memory') {
-            result = await browserCodexMemory(transport);
+            const status = await transport.request('memory/status', {});
+            result = {
+              ...(typeof status?.v2Ready === 'boolean' && { ready: status.v2Ready }),
+              ...(Number.isSafeInteger(status?.v2ConsolidatedThreads) && { consolidatedThreads: status.v2ConsolidatedThreads }),
+            };
           } else {
             result = await browserCodexThreadRequest(transport, action, body, { defaultCwd });
           }
