@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+terminal_uid=$(id -u cloudhand-terminal)
+for port in 4327 2019; do
+  rule=(-o lo -p tcp --dport "$port" -m owner --uid-owner "$terminal_uid" -j REJECT)
+  if ! /usr/sbin/iptables -C OUTPUT "${rule[@]}" 2>/dev/null; then
+    /usr/sbin/iptables -I OUTPUT 1 "${rule[@]}"
+  fi
+done
+
+# The desktop's internal WebSocket bridge is reachable only by the terminal gateway.
+desktop_rule=(-o lo -p tcp --dport 6080 -m owner '!' --uid-owner "$terminal_uid" -j REJECT)
+if ! /usr/sbin/iptables -C OUTPUT "${desktop_rule[@]}" 2>/dev/null; then
+  /usr/sbin/iptables -I OUTPUT 1 "${desktop_rule[@]}"
+fi

@@ -1,0 +1,24 @@
+[Unit]
+Description=CloudHand scoped chat actions on the Linux desktop
+Requires=cloudhand-desktop.service cloudhand-desktop-chat.socket
+After=cloudhand-desktop.service
+JoinsNamespaceOf=cloudhand-desktop.service
+PartOf=cloudhand-desktop.service
+
+[Service]
+User=cloudhand-terminal
+Group=cloudhand-terminal
+Environment=HOME=/home/cloudhand-terminal
+WorkingDirectory=/home/cloudhand-terminal
+ExecStart=/usr/bin/python3 /opt/cloudhand-desktop/desktop-chat.py
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindPaths=/home/cloudhand-terminal
+ReadWritePaths=/home/cloudhand-terminal
+InaccessiblePaths=-/etc/cloudhand -/var/lib/cloudhand -/opt/cloudhand
+NoNewPrivileges=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

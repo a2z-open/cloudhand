@@ -1,0 +1,21 @@
+[Unit]
+Description=CloudHand owner project preview
+
+[Service]
+Type=simple
+User=cloudhand-preview
+Group=caddy
+SupplementaryGroups=cloudhand-terminal
+RuntimeDirectory=cloudhand-preview
+RuntimeDirectoryMode=0750
+ExecStart=/usr/bin/python3 /opt/cloudhand-preview/preview.py serve
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=-/opt/cloudhand -/etc/cloudhand -/var/lib/cloudhand -/var/lib/caddy
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

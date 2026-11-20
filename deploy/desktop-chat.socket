@@ -1,0 +1,12 @@
+[Unit]
+Description=CloudHand desktop chat socket
+
+[Socket]
+ListenStream=/run/cloudhand-desktop-chat.sock
+SocketUser=cloudhand
+SocketGroup=cloudhand
+SocketMode=0600
+RemoveOnStop=true
+
+[Install]
+WantedBy=sockets.target

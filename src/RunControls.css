@@ -1,0 +1,16 @@
+.model-run-controls {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.model-run-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.model-run-controls p {
+  margin: 0;
+  font-size: 0.82rem;
+}

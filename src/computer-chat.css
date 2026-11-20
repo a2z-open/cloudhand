@@ -1,0 +1,84 @@
+.chat-computer-action {
+  display: grid;
+  gap: .7rem;
+  padding: .95rem 1rem;
+  max-width: 100%;
+  min-width: 0;
+  color: #342632;
+  background: #fffaf2;
+  border: 1px solid #e3d4c6;
+  border-radius: 16px;
+}
+
+.chat-computer-action header,
+.chat-computer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .8rem;
+}
+
+.chat-computer-action header { justify-content: space-between; }
+
+.chat-computer-host,
+.chat-computer-state,
+.chat-computer-action a,
+.chat-computer-action p {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0;
+  font-size: .85rem;
+}
+
+.chat-computer-host { color: #6d4c62; font-weight: 650; }
+.chat-computer-state { color: #685962; }
+.chat-computer-action > strong { overflow-wrap: anywhere; }
+.chat-computer-action > p svg { flex-shrink: 0; }
+.chat-computer-action a { color: #774131; }
+.chat-computer-action pre {
+  margin: 0;
+  padding: .65rem;
+  background: #f4ebdf;
+  border-radius: 8px;
+  max-height: 12rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+
+.chat-confirm-action, .chat-watch-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 36px;
+  padding: .35rem .65rem;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 650;
+  border: 1px solid #dacabe;
+  border-radius: 8px;
+}
+
+.chat-confirm-action { color: #fffaf4; background: #854536; border-color: #854536; }
+.chat-confirm-action:hover:not(:disabled) { background: #6d382c; }
+.chat-confirm-action:disabled { opacity: .55; }
+.chat-watch-action { background: #fffaf2; color: #4e384b; }
+.chat-watch-action:hover, .chat-watch-action[aria-expanded="true"] { background: #f1e6db; }
+
+.computer-screen { margin: 0; overflow: hidden; border-radius: 11px; background: #302936; color: #f7ece7; }
+.computer-screen-frame {
+  display: grid;
+  place-items: center;
+  background: #221e28;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  color: #b5a7b8;
+}
+.computer-screen img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.computer-screen figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 7px 10px; font-size: .75rem; }
+.computer-screen figcaption span { color: #ecceb9; }
+.computer-screen figcaption span[data-live="true"] { color: #bde0ce; }
+.computer-screen figcaption span[data-live="true"]::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+.chat-computer-action .computer-screen { width: min(100%, 480px); }

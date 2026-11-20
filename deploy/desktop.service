@@ -1,0 +1,27 @@
+[Unit]
+Description=CloudHand private Linux desktop
+Requires=cloudhand-terminal-guard.service
+After=network.target cloudhand-terminal-guard.service
+
+[Service]
+Type=simple
+User=cloudhand-terminal
+Group=cloudhand-terminal
+Environment=HOME=/home/cloudhand-terminal
+WorkingDirectory=/home/cloudhand-terminal
+RuntimeDirectory=cloudhand-desktop
+RuntimeDirectoryMode=0700
+ExecStart=/opt/cloudhand-desktop/desktop-start.sh
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindPaths=/home/cloudhand-terminal
+ReadWritePaths=/home/cloudhand-terminal
+InaccessiblePaths=-/opt/cloudhand -/etc/cloudhand -/var/lib/cloudhand
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

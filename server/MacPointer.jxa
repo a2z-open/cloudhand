@@ -1,0 +1,103 @@
+ObjC.import('Foundation');
+ObjC.import('CoreGraphics');
+ObjC.bindFunction('CGSessionCopyCurrentDictionary', ['id', []]);
+ObjC.bindFunction('CGPreflightPostEventAccess', ['bool', []]);
+
+const combinedSession = 0;
+const hidEventTap = 0;
+const leftButton = 0;
+const leftMouseDown = 1;
+const leftMouseUp = 2;
+const mouseEventClickState = 1;
+
+function position() {
+  const event = $.CGEventCreate(null);
+  if (!event) throw new Error('The Mac pointer is unavailable.');
+  return $.CGEventGetLocation(event);
+}
+
+function clickAt(point) {
+  if ($.CGEventSourceButtonState(combinedSession, leftButton)) {
+    throw new Error('Release the mouse button before clicking.');
+  }
+  const down = $.CGEventCreateMouseEvent(null, leftMouseDown, point, leftButton);
+  const up = $.CGEventCreateMouseEvent(null, leftMouseUp, point, leftButton);
+  if (!down || !up) throw new Error('macOS could not create the click.');
+  $.CGEventSetFlags(down, 0);
+  $.CGEventSetFlags(up, 0);
+  $.CGEventSetIntegerValueField(down, mouseEventClickState, 1);
+  $.CGEventSetIntegerValueField(up, mouseEventClickState, 1);
+  const downCount = $.CGEventSourceCounterForEventType(combinedSession, leftMouseDown);
+  const upCount = $.CGEventSourceCounterForEventType(combinedSession, leftMouseUp);
+  $.CGEventPost(hidEventTap, down);
+  $.CGEventPost(hidEventTap, up);
+  for (let attempt = 0; attempt < 10; attempt++) {
+    if ($.CGEventSourceCounterForEventType(combinedSession, leftMouseDown) !== downCount &&
+        $.CGEventSourceCounterForEventType(combinedSession, leftMouseUp) !== upCount) return;
+    $.NSThread.sleepForTimeInterval(0.01);
+  }
+  throw new Error('macOS did not verify the click.');
+}
+
+function run([action, mode, target, y]) {
+  const display = $.CGMainDisplayID();
+  const session = ObjC.deepUnwrap($.CGSessionCopyCurrentDictionary());
+  if (!session?.kCGSSessionOnConsoleKey || session.CGSSessionScreenIsLocked ||
+      !$.CGDisplayIsActive(display) || $.CGDisplayIsAsleep(display)) {
+    throw new Error('The Mac desktop must be awake and unlocked.');
+  }
+
+  const start = position();
+  if (action === 'read') return JSON.stringify(start);
+  if ((action === 'click' || action === 'check-click') && !$.CGPreflightPostEventAccess()) {
+    throw new Error('Allow CloudHand to post mouse clicks in Mac Accessibility settings.');
+  }
+  if (action === 'check-click') return JSON.stringify(start);
+  if (action === 'click' && mode === 'current') {
+    clickAt(start);
+    return JSON.stringify(start);
+  }
+
+  const { origin, size } = $.CGDisplayBounds(display);
+  const right = origin.x + size.width - 1;
+  const bottom = origin.y + size.height - 1;
+  const middleX = Math.round((origin.x + right) / 2);
+  const middleY = Math.round((origin.y + bottom) / 2);
+  const coordinates = {
+    center: [middleX, middleY],
+    top: [middleX, origin.y],
+    bottom: [middleX, bottom],
+    left: [origin.x, middleY],
+    right: [right, middleY],
+    'top-left': [origin.x, origin.y],
+    'top-right': [right, origin.y],
+    'bottom-left': [origin.x, bottom],
+    'bottom-right': [right, bottom],
+  };
+  const [x, endY] = mode === 'named' ? coordinates[target] : [Number(target), Number(y)];
+  if (!Number.isInteger(x) || !Number.isInteger(endY) ||
+      x < origin.x || x > right || endY < origin.y || endY > bottom) {
+    throw new Error('The coordinates are outside the Mac’s main display.');
+  }
+
+  const steps = 24;
+  for (let step = 1; step <= steps; step++) {
+    const progress = step / steps;
+    const eased = progress * progress * (3 - 2 * progress);
+    const point = {
+      x: Math.round(start.x + (x - start.x) * eased),
+      y: Math.round(start.y + (endY - start.y) * eased),
+    };
+    if ($.CGWarpMouseCursorPosition(point) !== 0) {
+      throw new Error('macOS did not move the pointer.');
+    }
+    $.NSThread.sleepForTimeInterval(0.016);
+  }
+
+  const end = position();
+  if (Math.abs(end.x - x) > 1 || Math.abs(end.y - endY) > 1) {
+    throw new Error('The pointer did not reach the requested position.');
+  }
+  if (action === 'click') clickAt({ x, y: endY });
+  return JSON.stringify(end);
+}

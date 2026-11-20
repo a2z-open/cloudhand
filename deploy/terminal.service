@@ -1,0 +1,26 @@
+[Unit]
+Description=CloudHand operator terminal on loopback
+Requires=cloudhand-terminal-guard.service
+After=network.target cloudhand-terminal-guard.service
+
+[Service]
+Type=simple
+User=cloudhand-terminal
+Group=cloudhand-terminal
+Environment=HOME=/home/cloudhand-terminal
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=/home/cloudhand-terminal
+ExecStart=/opt/cloudhand-terminal/terminal-start.sh
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindPaths=/home/cloudhand-terminal
+ReadWritePaths=/home/cloudhand-terminal
+InaccessiblePaths=-/opt/cloudhand -/etc/cloudhand -/var/lib/cloudhand
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

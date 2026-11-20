@@ -1,0 +1,81 @@
+.sky-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #edc1cf;
+}
+
+/* Bleed exceeds both translations combined, even at the corners. */
+.sky-scene__plane,
+.sky-scene__panorama {
+  position: absolute;
+  inset: 0;
+}
+
+.sky-scene__panorama {
+  inset: -42px;
+  background: url('/sky.webp') 64% center / cover no-repeat;
+}
+
+.sky-scene__detail {
+  position: absolute;
+  color: #766089;
+  opacity: var(--bird-opacity);
+}
+
+.sky-scene__detail svg { display: block; }
+.sky-scene__detail--west { left: 9%; top: 34%; --bird-opacity: .53; }
+.sky-scene__detail--east { left: 83%; top: 21%; --bird-opacity: .38; }
+
+@media (max-width: 700px) {
+  .sky-scene__panorama { background-position: 65% center; }
+  .sky-scene__detail--west { display: none; }
+  .sky-scene__detail--east { left: 83%; top: 19%; }
+}
+
+@media (max-width: 480px) {
+  .sky-scene__panorama { background-position: 68% center; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-scene__panorama {
+    animation: sky-panorama-drift 32s ease-in-out -9s infinite alternate;
+  }
+
+  .sky-scene__detail--west {
+    animation: sky-birds-drift 24s linear -6s infinite;
+  }
+
+  .sky-scene__detail--east {
+    animation: sky-birds-drift 30s linear -17s infinite;
+  }
+
+  .sky-scene[data-paused="true"] :is(.sky-scene__panorama, .sky-scene__detail) {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .sky-scene__plane {
+    transition: transform 700ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-scene__plane {
+    transform: none !important;
+  }
+}
+
+@keyframes sky-panorama-drift {
+  from { transform: translate3d(-13px, 7px, 0); }
+  to { transform: translate3d(24px, -9px, 0); }
+}
+
+@keyframes sky-birds-drift {
+  0% { opacity: 0; transform: translate3d(-22px, 4px, 0); }
+  18%, 78% { opacity: var(--bird-opacity); }
+  100% { opacity: 0; transform: translate3d(44px, -9px, 0); }
+}

@@ -1,0 +1,29 @@
+[Unit]
+Description=CloudHand public judge workspace
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=cloudhand-judges
+StateDirectoryMode=0700
+WorkingDirectory=/opt/cloudhand-judges/current
+ExecStart=/opt/cloudhand/node/bin/node server/judges.mjs
+EnvironmentFile=/etc/cloudhand/inference.env
+EnvironmentFile=/etc/cloudhand/judges.env
+Environment=CLOUDHAND_ENV_FILE=/dev/null
+Environment="CLOUDHAND_HOST_LABEL=Akamai Cloud"
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+InaccessiblePaths=-/var/lib/cloudhand -/var/lib/cloudhand-pages -/etc/cloudhand -/run/cloudhand-desktop-chat.sock -/run/cloudhand-preview
+UMask=0077
+MemoryMax=250M
+TasksMax=128
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

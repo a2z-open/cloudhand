@@ -1,0 +1,6 @@
+.mac-live-view { display: grid; justify-items: start; gap: .4rem; }
+.mac-live-view button { display: inline-flex; align-items: center; gap: .45rem; border: 0; border-radius: .65rem; padding: .45rem .65rem; background: transparent; color: inherit; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.mac-live-view button:hover { background: #74647b15; }
+.mac-live-view button:disabled { opacity: .65; }
+.mac-live-view video { width: 100%; max-height: 340px; object-fit: contain; border-radius: .8rem; background: #29232f; }
+.mac-live-view small { font-size: .78rem; }

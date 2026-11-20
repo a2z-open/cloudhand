@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep the terminal account away from the CloudHand inference service
+Before=cloudhand.service cloudhand-terminal.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cloudhand-terminal-guard
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

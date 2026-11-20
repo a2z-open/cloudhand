@@ -1,0 +1,120 @@
+.handoff-panel {
+  display: grid;
+  gap: 16px;
+  padding: 16px 20px 24px;
+}
+.handoff-panel h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 680;
+}
+.handoff-panel p, .handoff-setup ol {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #685962;
+}
+.handoff-panel .form-error, .handoff-destination .form-error { color: #912f31; }
+.handoff-setup {
+  border: 1px solid #eaddd1;
+  border-radius: 14px;
+  padding: 0 12px;
+  background: #f8eee3;
+}
+.handoff-setup[open] { padding-bottom: 12px; }
+.handoff-setup ol { padding-left: 19px; margin: 0 0 10px; }
+.handoff-setup li + li { margin-top: 5px; }
+.handoff-setup a { color: #774131; }
+.handoff-setup a svg { vertical-align: -2px; }
+.handoff-code {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.handoff-code code { font-size: 15px; font-weight: 650; user-select: all; overflow-wrap: anywhere; }
+.handoff-code p { flex-basis: 100%; }
+.handoff-list, .reply-deliveries ul { list-style: none; padding: 0; margin: 0; }
+.handoff-item {
+  display: flex;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid #e5d9cc;
+}
+.handoff-item > svg { flex: 0 0 auto; margin-top: 1px; color: #855344; }
+.handoff-item > div { min-width: 0; }
+.handoff-item strong { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.handoff-item p { overflow-wrap: anywhere; }
+.handoff-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.handoff-panel .plain-button { min-height: 34px; padding: 4px 8px; font-size: 12px; }
+.handoff-confirm { margin-top: 8px; padding: 8px; border-radius: 8px; background: #f8eee3; }
+.handoff-chip button { min-width: 0; overflow-wrap: anywhere; }
+.handoff-chip button:not(:disabled) { text-decoration: underline; text-underline-offset: 2px; }
+.reply-actions .text-button { padding: 4px 6px; }
+.reply-deliveries { display: grid; gap: 2px; margin-top: 8px; }
+.reply-deliveries li { display: flex; align-items: center; gap: 6px; color: #685962; font-size: 12px; overflow-wrap: anywhere; }
+.reply-deliveries .text-button { justify-self: start; }
+.handoff-destination {
+  box-sizing: border-box;
+  width: min(410px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid #e9dcd0;
+  border-radius: 18px;
+  background: #fffaf2;
+  color: #342632;
+  box-shadow: 0 16px 54px #37274738;
+}
+.handoff-destination::backdrop { background: #30273b4f; }
+.handoff-destination form { display: grid; gap: 8px; padding: 16px; }
+.handoff-destination header, .handoff-destination-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.handoff-destination h2 { margin: 0; font-size: 18px; font-weight: 670; }
+.handoff-destination label { font-weight: 650; font-size: 13px; }
+.handoff-destination select, .handoff-destination input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid #e3d4c6;
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: #fffdf8;
+  color: inherit;
+  font: inherit;
+}
+.handoff-destination p, .handoff-destination small { margin: 0; color: #685962; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.handoff-destination .handoff-check { display: flex; align-items: center; gap: 6px; min-height: 38px; }
+.handoff-destination-actions { flex-wrap: wrap; margin-top: 5px; }
+@media (max-width: 420px) { .handoff-panel { padding-inline: 14px; } }
+@media (max-width: 350px) { .computer-tabs button { gap: 3px; } .computer-tabs button svg { display: none; } }
+.handoff-file-picker { display: grid; gap: 8px; padding: 16px; }
+.handoff-file-picker .handoff-item > div { width: 100%; }
+.handoff-file-picker .plain-button { min-height: 34px; padding: 4px 8px; font-size: 12px; }
+.laptop-action-disclosure { margin-top: 5px; }
+.computer-panel .laptop-action-disclosure summary {
+  display: list-item;
+  min-height: auto;
+  width: fit-content;
+  margin: 3px 0;
+  padding: 5px 2px;
+  color: #774131;
+  cursor: pointer;
+}
+.computer-panel .laptop-action-disclosure summary::-webkit-details-marker { display: unset; }
+.laptop-action-picker {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.laptop-action-picker select {
+  max-width: 100%;
+  min-height: 35px;
+  padding: 5px;
+  border: 1px solid #e3d4c6;
+  border-radius: 8px;
+  background: #fffdf8;
+  color: inherit;
+  font: inherit;
+}
+.laptop-action-picker--chat { display: flex; flex-wrap: wrap; align-items: center; }

@@ -1,0 +1,49 @@
+.ext-library { width:min(590px,calc(100vw - 26px)); max-height:min(78dvh,760px); padding:0; border:1px solid #e4cddf; border-radius:22px; background:#fff7f5; color:var(--ink); box-shadow:0 28px 100px #40204745; }
+.ext-library::backdrop { background:rgb(46 27 58 / 36%); backdrop-filter:blur(3px); }
+.ext-shell { display:flex; flex-direction:column; padding:22px; max-height:min(77dvh,750px); }
+.ext-shell header,.ext-shell header div,.ext-tabs,.ext-tabs button,.ext-search,.ext-row,.ext-symbol,.ext-back,.ext-actions h3,.skill-chip { display:flex; align-items:center; }
+.ext-shell header { justify-content:space-between; }
+.ext-shell header div,.ext-actions h3 { gap:10px; }
+.ext-shell h2 { font:400 29px/1.1 var(--display); margin:0; }
+.ext-tabs { gap:5px; margin:18px 0 12px; padding:4px; background:#f0e3ea; border-radius:12px; }
+.ext-tabs button { justify-content:center; flex:1; gap:6px; padding:8px 4px; font-weight:600; font-size:13px; border-radius:9px; }
+.ext-tabs button[aria-pressed=true] { background:#fff9f5; color:#44304d; box-shadow:0 1px 4px #55314720; }
+.ext-tabs small { color:#735d76; font-variant-numeric:tabular-nums; }
+.ext-search { padding:8px 10px; gap:8px; border:1px solid #d4bed1; border-radius:10px; }
+.ext-search input { background:transparent; border:0; outline:none; color:var(--ink); width:100%; font:inherit; font-size:14px; }
+.ext-search:focus-within { outline:2px solid #8d609b; }
+.ext-help,.ext-actions p,.ext-list>p { font-size:13px; color:var(--muted); }
+.ext-list,.ext-actions { overflow:auto; overscroll-behavior:contain; min-height:0; }
+.ext-list { border-top:1px solid #ead9e4; }
+.ext-row { text-align:left; gap:12px; width:100%; padding:12px 6px; border-bottom:1px solid #ead9e4; }
+.ext-row:not(:disabled):hover,.ext-row:not(:disabled):focus-visible { background:#f6eaf3; }
+.ext-row:disabled { opacity:.62; }
+.ext-symbol { flex:none; width:33px;height:33px; justify-content:center; background:#f0e0ee; color:#744778; border-radius:10px; }
+.ext-detail { min-width:0; flex:1; }
+.ext-detail > * { display:block; }
+.ext-detail strong { font-size:14px; overflow-wrap:anywhere; }
+.ext-detail span { font-size:12px; color:var(--muted); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.ext-detail small { font-size:10px; color:#76547a; margin:3px 0 0; }
+.ext-back { gap:6px; width:max-content; max-width:100%; margin:0 0 9px; }
+.ext-actions section+section { margin-top:16px; padding-top:12px; border-top:1px solid #d9c1d2; }
+.ext-actions h3 { font-size:16px; margin:5px 0; }
+.ext-actions button,.ext-actions a { margin:2px 5px 3px 0; }
+.ext-actions a { color:var(--ink); }
+.skill-chip { gap:6px; margin:2px 7px 6px; border-radius:10px; font-size:12px; width:fit-content; max-width:95%; color:#70446b; padding:4px 9px; background:#f0e1ee; }
+.skill-chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.skill-chip button { display:grid; place-items:center; padding:4px; }
+.workspace-scopes { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 12px; padding:0 12px; }
+.workspace-scopes .plain-button { color:var(--ink); font-size:13px; text-decoration:none; }
+.workspace-scopes > span { color:var(--muted); font-size:12px; text-align:center; }
+.ext-mcp > p { margin-top:4px; }
+.ext-mcp-tool { padding:10px 0; border-bottom:1px solid #ead9e4; }
+.ext-mcp-tool summary { cursor:pointer; font-size:14px; font-weight:650; }
+.ext-mcp-tool summary:focus-visible { border-radius:5px; }
+.ext-mcp-tool form { display:flex; flex-wrap:wrap; align-items:end; gap:10px; }
+.ext-mcp-tool label { display:grid; gap:4px; flex:1 1 115px; min-width:0; font-size:13px; font-weight:620; }
+.ext-mcp-tool label:has(textarea) { flex-basis:100%; }
+.ext-mcp-tool input,.ext-mcp-tool textarea,.ext-mcp-tool select { width:100%; min-height:34px; padding:6px; border:1px solid #d4bed1; border-radius:8px; background:#fffaf7; color:var(--ink); font:inherit; }
+.ext-mcp-tool textarea { resize:vertical; }
+.ext-mcp-tool button { margin:0; background:#f0e3ea; }
+.ext-mcp-tool .form-error { color:#8d3450; }
+.ext-mcp-result { display:block; margin-top:8px; padding:8px 10px; background:#f1e5ed; border-radius:8px; font-size:13px; white-space:pre-wrap; overflow-wrap:anywhere; }

@@ -1,0 +1,33 @@
+[Unit]
+Description=CloudHand private workspace
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Environment=CLOUDHAND_HANDOFFS_ENABLED=1
+Type=simple
+User=cloudhand
+Group=cloudhand
+WorkingDirectory=/opt/cloudhand/current
+Environment=PORT=4327
+Environment=CLOUDHAND_EXTENSIONS_FILE=/var/lib/cloudhand/extensions.json
+Environment=CLOUDHAND_DATA_DIR=/var/lib/cloudhand
+Environment="CLOUDHAND_HOST_LABEL=Linode"
+Environment=CLOUDHAND_TERMINAL_URL=http://127.0.0.1:4328/
+Environment=CLOUDHAND_PEER_URL=http://127.0.0.1:4317/
+EnvironmentFile=/etc/cloudhand/inference.env
+ExecStart=/opt/cloudhand/node/bin/node server/index.mjs
+Restart=on-failure
+RestartSec=2
+StateDirectory=cloudhand
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target
