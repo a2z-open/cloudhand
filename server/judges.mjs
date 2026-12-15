@@ -8,6 +8,9 @@ import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { createRuntime } from './index.mjs';
 import { ComputerError } from './computer-use.mjs';
+import { handleJudgeMcp, judgeMcpServers } from './judge-mcp.mjs';
+import { createJudgeMemory, JudgeMemoryError } from './judge-memory.mjs';
+import { judgeExtensionCatalog, judgeSkillInstructions } from './judge-skills.mjs';
 
 const root = process.env.STATE_DIRECTORY;
 const origin = process.env.CLOUDHAND_JUDGE_ORIGIN;
@@ -26,8 +29,8 @@ const usage = new DatabaseSync(join(root, 'limits.sqlite'));
 usage.exec('CREATE TABLE IF NOT EXISTS limits (window INTEGER, category TEXT, hits INTEGER, PRIMARY KEY(window, category))');
 const spend = usage.prepare('INSERT INTO limits VALUES (?,?,1) ON CONFLICT(window,category) DO UPDATE SET hits=hits+1 WHERE hits < ? RETURNING hits');
 const trim = usage.prepare('DELETE FROM limits WHERE window < ?');
-const plugin = { id: 'computer-use@cloudhand', name: 'Computer Use', description: 'Operate the cloud calculator.', enabled: true, skillCount: 0 };
-const skill = { id: 'judge-research-brief', name: 'Research brief', description: 'Turn a question into a concise, sourced research plan.', enabled: true, available: true };
+const memory = createJudgeMemory(guests);
+const maxBodyBytes = 16_384;
 let desktopBusy = false;
 const script = fileURLToPath(new URL('../deploy/open_computer_use.py', import.meta.url));
 
@@ -61,8 +64,8 @@ function issueSession(res) {
 }
 
 const options = {
-  toolList: async () => [], skillInstructions: async id => id === skill.id ? 'Write a concise research brief with a precise question, sources to check, evidence gaps, and next steps.' : null,
-  extensionCatalog: async () => ({ skills: [skill], plugins: [plugin] }),
+  toolList: async () => [], skillInstructions: async id => judgeSkillInstructions(id),
+  extensionCatalog: async () => ({ ...judgeExtensionCatalog({ mcpServers: judgeMcpServers }), mcpServers: judgeMcpServers }),
   guestWorkspace: true, privateAvailable: () => false, draftAvailable: () => false, handoffsEnabled: false,
   computerOptions: { hostRole: 'linux', desktopReady: () => false, isolatedCalculator: true,
     calculatorReady: () => existsSync(script) && existsSync('/usr/bin/xvfb-run') && existsSync('/opt/cloudhand-desktop/open-computer-use-1.1.5'),
@@ -106,9 +109,49 @@ function reject(res, status, error) {
   res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify({ error }));
 }
+function sendJson(res, status, value) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(value));
+}
+async function readJson(req) {
+  if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    throw new JudgeMemoryError(415, 'Send the request as application/json.');
+  }
+  if (Number(req.headers['content-length']) > maxBodyBytes) throw new JudgeMemoryError(413, 'The request is too large.');
+  let bytes = 0;
+  const chunks = [];
+  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+    bytes += chunk.length;
+    if (bytes > maxBodyBytes) throw new JudgeMemoryError(413, 'The request is too large.');
+    chunks.push(chunk);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    throw new JudgeMemoryError(400, 'The request contains invalid JSON.');
+  }
+}
+// The guest ID always comes from the signed cookie. The body only names the change.
+async function memoryRoute(req, res, id) {
+  if (req.method === 'POST') {
+    const change = await readJson(req);
+    if (change?.action === 'create') memory.create(id, change);
+    else if (change?.action === 'update') memory.update(id, change.id, change);
+    else if (change?.action === 'delete') memory.remove(id, change.id);
+    else if (change?.action === 'clear') memory.clear(id);
+    else throw new JudgeMemoryError(400, 'Choose a memory change.');
+  }
+  sendJson(res, 200, memory.list(id));
+}
+async function mcpRoute(req, res) {
+  const reply = handleJudgeMcp(await readJson(req));
+  if (reply) return sendJson(res, 200, reply);
+  res.writeHead(202, { 'Cache-Control': 'no-store' });
+  res.end();
+}
 function allowed(method, path) {
-  if (method === 'GET') return /^\/api\/(runtime|extensions|tokens|runs|runs\/[a-f0-9-]{36}(?:\/prototype)?|computer\/actions\/[a-f0-9-]{36})$/.test(path);
-  return method === 'POST' && /^\/api\/(runs|search-runs|runs\/[a-f0-9-]{36}\/control|computer\/(plan|confirm))$/.test(path);
+  if (method === 'GET') return /^\/api\/(runtime|extensions|memory|tokens|runs|runs\/[a-f0-9-]{36}(?:\/prototype)?|computer\/actions\/[a-f0-9-]{36})$/.test(path);
+  return method === 'POST' && /^\/api\/(runs|search-runs|memory|mcp|runs\/[a-f0-9-]{36}\/control|computer\/(plan|confirm))$/.test(path);
 }
 
 createServer({ requestTimeout: 15000, headersTimeout: 10000 }, async (req, res) => {
@@ -136,12 +179,17 @@ createServer({ requestTimeout: 15000, headersTimeout: 10000 }, async (req, res) 
         return reject(res, 429, 'The judge demo has reached its request limit. Please try again later.');
       }
     }
+    if (pathname === '/api/memory') return await memoryRoute(req, res, id);
+    if (pathname === '/api/mcp') return await mcpRoute(req, res);
     if (sessions.get(id)?.closing) return reject(res, 503, 'Reopening this session. Please try again.');
     const runtime = pathname === '/api/runtime' || pathname === '/api/extensions' ? empty : await guestRuntime(id, write);
     if (!runtime) return reject(res, 503, 'All judge workspaces are busy. Please try again shortly.');
     await runtime.handle(req, res);
-  } catch {
-    if (!res.headersSent) reject(res, 500, 'The judge workspace could not complete this request.');
+  } catch (error) {
+    if (error instanceof JudgeMemoryError && !res.headersSent) {
+      if (error.status === 413) res.setHeader('Connection', 'close');
+      reject(res, error.status, error.message);
+    } else if (!res.headersSent) reject(res, 500, 'The judge workspace could not complete this request.');
     else res.destroy();
   }
 }).listen(port, '127.0.0.1');
