@@ -383,7 +383,7 @@ function App({ initialMacDraft }) {
     } catch { /* Storage is optional. */ }
     return store.activeTask?.mode === 'cloud' ? store.activeTask.id : null;
   });
-  const [mode, setMode] = useState(() => initialMacDraft || cloudTaskId ? 'cloud' : store.activeTask?.mode ?? 'cloud');
+  const [mode, setMode] = useState(() => initialMacDraft || cloudTaskId || !store.activeTask ? 'cloud' : store.activeTask.mode ?? 'local');
   const preferredMode = useRef(mode);
   const defaultModePending = useRef(Boolean(initialMacDraft) || (!store.activeTask && !cloudTaskId));
   const historyTasks = useMemo(() => recentTasks(tasks, cloud.runs), [tasks, cloud.runs]);
