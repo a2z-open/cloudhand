@@ -79,7 +79,8 @@ export function computerIntent(input, hostRole = 'mac') {
   const arithmetic = calculatorIntent(words, hostRole);
   if (arithmetic) return arithmetic;
   const notesRequest = request.trim().replace(/(?:\s+(?:on|in) (?:my |this |the )?mac(?:book)?)?[.!?]*$/i, '');
-  const notes = /^(?:opens? (?:apple )?notes(?: app)? and (?:create|make|add) (?:a )?(?:new )?note|(?:create|make|add) (?:a )?(?:new )?note in (?:apple )?notes(?: app)?)(?: (?:called|named|titled) (.+))?$/i.exec(notesRequest);
+  const onMac = '(?: (?:on|in) (?:my |this |the )?mac(?:book)?)?';
+  const notes = new RegExp('^(?:opens? (?:apple )?notes(?: app)?' + onMac + ' and (?:create|make|add) (?:a )?(?:new )?note|(?:create|make|add) (?:a )?(?:new )?note in (?:apple )?notes(?: app)?' + onMac + ')(?: (?:called|named|titled) (.+))?$', 'i').exec(notesRequest);
   if (notes) {
     const title = notes[1]?.trim().replace(/^(?:"(.+)"|“(.+)”|'(.+)')$/u, '$1$2$3') ?? '';
     return { kind: 'mac-note', title };
