@@ -167,7 +167,7 @@ XDG_CONFIG_HOME="$runtime" XDG_DATA_HOME="$runtime" \
   caddy run --config "$runtime/Caddyfile" --adapter caddyfile &
 gateway_pid=$!
 
-while kill -0 "$terminal_pid" "$gateway_pid" 2>/dev/null; do
+while kill -0 "$terminal_pid" 2>/dev/null && kill -0 "$gateway_pid" 2>/dev/null; do
   if [[ -n "${codex_pid:-}" ]] && ! kill -0 "$codex_pid" 2>/dev/null; then break; fi
   sleep 1
 done
