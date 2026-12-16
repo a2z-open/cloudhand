@@ -70,7 +70,9 @@ export function Composer({ model, tokens, selectedSkill, onRemoveSkill, onLibrar
           const images = files.length ? files : Array.from(event.clipboardData.items)
             .filter(item => item.kind === 'file' && imageType(item))
             .map(item => item.getAsFile()).filter(Boolean);
-          if (!images.length) return;
+          // Cells or slides copied from an office app carry a bitmap next to their text: let the text paste.
+          const richText = event.clipboardData.getData('text/plain').trim() && Array.from(event.clipboardData.types).includes('text/html');
+          if (!images.length || richText) return;
           event.preventDefault();
           onAddFiles(images.map(file => new File([file], file.type === 'image/png' ? 'Screenshot.png' :
             file.type === 'image/jpeg' ? 'Screenshot.jpg' : file.name, { type: file.type })));

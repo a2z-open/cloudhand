@@ -25,10 +25,11 @@ if $refresh || ! curl -fsS --max-time 2 http://127.0.0.1:4317/api/runtime >/dev/
   installed="$HOME/Library/Application Support/CloudHand/Runtime"
   mkdir -p "$installed"
   if launchctl list "$label" >/dev/null 2>&1; then
-    if $refresh && ! curl -fsS --max-time 2 http://127.0.0.1:4317/api/runs | node -e '
+    # Only a runtime that answers can report active runs. One that is down or hung is refreshed.
+    if $refresh && runs="$(curl -fsS --max-time 2 http://127.0.0.1:4317/api/runs)" && ! node -e '
       const { runs } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
       process.exitCode = runs.some(run => ["queued", "working"].includes(run.status)) ? 1 : 0;
-    '; then
+    ' <<<"$runs"; then
       printf 'Finish the active CloudHand runs and try refreshing again.\n' >&2
       exit 1
     fi

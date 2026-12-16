@@ -219,7 +219,8 @@ export default function BrowserCodex() {
     setThread({ ...selected, model: model || selected.model });
     setTurns((current) => {
       const page = selected.turns || [];
-      return changed ? page : current.reduce((all, next) => upsert(all, next, mergeTurn), page);
+      // On a reconnect the resumed page is newer than local state: keep local order, let the server's fields win.
+      return changed ? page : page.reduce((all, next) => upsert(all, next, mergeTurn), current);
     });
     setHistoryCursor(nextCursor || null);
     setUsage((current) => tokenUsage || (changed ? null : current));

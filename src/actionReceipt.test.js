@@ -17,4 +17,6 @@ test('answers a hosted Notes follow-up from the paired Mac’s receipt', () => {
   const snapshot = state => ({ devices: [], actions: [{ id: proposal.id, deviceId: 'mac', state }] });
   assert.match(latestActionReceipt(messages, snapshot('done')), /verified the title in Apple Notes/);
   assert.match(latestActionReceipt(messages, snapshot('unknown')), /Check Apple Notes/);
+  const driven = { devices: [], actions: [{ id: proposal.id, deviceId: 'mac', state: 'done', engine: 'ocu' }] };
+  assert.match(latestActionReceipt(messages, driven), /Open Computer Use clicked New Note/);
 });

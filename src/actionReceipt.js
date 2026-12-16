@@ -13,7 +13,7 @@ export function latestActionReceipt(messages, handoff) {
     const record = handoff?.actions?.find(row => row.id === action.id);
     const device = handoff?.devices?.find(row => row.id === (record?.deviceId ?? action.deviceId));
     const state = newerLaptopActionState(action.status, record?.state);
-    const detail = laptopActionResult({ ...action, state, error: record?.error });
+    const detail = laptopActionResult({ ...action, state, error: record?.error, engine: record?.engine });
     return [laptopActionLabel(action), laptopActionStatus(state, device), detail].filter(Boolean).join(' · ');
   }
   if (action) {

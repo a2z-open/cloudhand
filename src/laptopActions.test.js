@@ -13,6 +13,10 @@ test('recognizes Mac Notes requests and preserves the selected title in the appr
   assert.deepEqual(laptopActionIntent('opens notes and create a new note'), { action: 'create-note', title: '' });
   assert.deepEqual(laptopActionIntent('Create a new note in Apple Notes named Mac Plan'),
     { action: 'create-note', title: 'Mac Plan' });
+  assert.deepEqual(laptopActionIntent('Open Apple Notes on my Mac and create a note called Project ideas.'),
+    { action: 'create-note', title: 'Project ideas' });
+  assert.deepEqual(laptopActionIntent('Create a note in Apple Notes on my Mac called Project ideas'),
+    { action: 'create-note', title: 'Project ideas' });
   assert.equal(laptopActionIntent('create a note'), null);
   assert.equal(laptopActionIntent('create a note saying hi'), null);
   assert.equal(laptopActionIntent('open Notes on my Linux desktop'), null);

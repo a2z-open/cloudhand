@@ -20,6 +20,7 @@ const approvalMethods = new Set([
 const decisions = ['accept', 'decline', 'cancel'];
 const maxPendingApprovals = 32;
 const maxEventBytes = 256 * 1024;
+const maxStreamBacklogBytes = 4 * maxEventBytes;
 const maxEventStreams = 8;
 const maxRequestBytes = 256 * 1024;
 
@@ -147,7 +148,10 @@ export function createBrowserCodexRoutes({
     }
     const stream = {
       write(frame) {
-        if (!response.write(frame)) stream.close();
+        // write() returns false for any frame at or above the socket's high-water mark, even while the browser
+        // is reading. Drop the stream only when unsent data has actually piled up.
+        response.write(frame);
+        if (response.writableLength > maxStreamBacklogBytes) stream.close();
       },
       close() {
         cleanup();

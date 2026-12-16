@@ -893,7 +893,7 @@ def setup(directory: Path) -> bool:
         origin = dialogs.ask("Enter the HTTPS address you use to open CloudHand.")
         if not origin:
             return False
-        origin = checked_origin(origin)
+        origin = checked_origin(origin.strip())
         code = dialogs.ask("Enter your one-time pairing code.", secret=True)
         if not code:
             return False
